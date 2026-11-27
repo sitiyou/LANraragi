@@ -266,6 +266,11 @@ sub startup {
     }
 
     LANraragi::Utils::Routing::apply_routes($self);
+
+    # Restore Mojolicious's SIGPIPE handling after starting the background processes.
+    # MCE's handler propagates a failed write to the entire HTTP process group.
+    $SIG{PIPE} = 'IGNORE' if IS_UNIX;
+
     $self->LRR_LOGGER->info("Routing done! Ready to receive requests.");
 }
 
